@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>simpleM2</title>
+<style>
+  :root {
+    /* Technica Engineering Design System */
+    --bg: #ffffff;
+    --bg-alt: #f7fcff;
+    --text: #121212;
+    --text-light: #4f4f4f;
+    --text-muted: #878787;
+    --border: #d9d9d9;
+    --border-light: #e9e9e9;
+    --accent: #0b72b5;
+    --accent-light: #39a9dc;
+    --accent-gradient: linear-gradient(90deg, #0b72b5, #39a9dc);
+    --accent-gradient-hover: linear-gradient(90deg, #0767a5, #2995c7);
+    --card-bg: #ffffff;
+    --shadow: 0 0 0 0.5px #d9d9d9;
+    --shadow-hover: 0 0 3px 1px #3898ec;
+    --shadow-glow: 0 0 20px -1px #c6eaff;
+    --radius-sm: 5px;
+    --radius-base: 8px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-pill: 100px;
+    --font-heading: 'Roboto Condensed', Arial, sans-serif;
+    --font-body: 'Roboto', 'Helvetica Neue', Helvetica, 'Segoe UI', Verdana, sans-serif;
+    --gnd: #95a5a6;
+    --pwr: #e74c3c;
+    --usb: #3498db;
+    --pcie: #f39c12;
+    --sata: #9b59b6;
+    --uart: #1abc9c;
+    --gpio: #2ecc71;
+    --nc: #95a5a6;
+    --clk: #e91e63;
+    --rfu: #95a5a6;
+    --key-a: #ff6b6b;
+    --key-b: #4ecdc4;
+    --key-e: #ffe66d;
+    --key-m: #a8e6cf;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 0;
+  }
+
+  .header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-desc {
+    margin: 0.5rem 0 0 0;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    max-width: 600px;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+  }
+
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .section-subtitle {
+    font-size: 1rem;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+  }
+
+  /* Key Selector */
+  .key-selector {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 0 1rem 0;
+    flex-wrap: wrap;
+    padding: 1rem 1.5rem;
+    background: var(--bg-alt);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .key-btn {
+    padding: 0.6rem 1.2rem;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: var(--font-body);
+    transition: all 0.2s ease;
+  }
+
+  .key-btn:hover {
+    border-color: var(--accent-light);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .key-btn.active {
+    background: var(--accent-gradient);
+    color: #fff;
+    box-shadow: var(--shadow-glow);
+  }
+
+  .b-mode-selector {
+    display: flex;
+    gap: 6px;
+    margin: 8px 0 0 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .b-mode-selector.hidden { display: none; }
+
+  .b-mode-btn {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--card-bg);
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .b-mode-btn:hover {
+    border-color: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .b-mode-btn.active {
+    background: var(--accent-gradient);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Module Recommender */
+  .module-section {
+    margin: 0 0 1rem 0;
+  }
+
+  .module-section h2 {
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .module-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .module-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .module-card:hover {
+    border-color: var(--accent-light);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .module-card.active {
+    border-color: var(--accent);
+    background: var(--bg-alt);
+  }
+
+  .module-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .module-name { font-weight: 700; font-size: 0.85rem; }
+  .module-key { color: var(--accent); font-size: 0.75rem; font-weight: 600; }
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0 0 1.5rem 0;
+    padding: 0.75rem 1.5rem;
+    background: var(--bg-alt);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-light);
+  }
+
+  .legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  /* Main Layout */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    margin: 0 0 2rem 0;
+  }
+
+  @media (max-width: 1024px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Pin Columns */
+  .pin-column {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .pin-column h3 {
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .pin-row {
+    display: flex;
+    align-items: center;
+    padding: 0.4rem 0.6rem;
+    margin: 0.2rem 0;
+    border-radius: 6px;
+    transition: all 0.2s;
+    cursor: pointer;
+    gap: 0.6rem;
+  }
+
+  .pin-row:hover { background: var(--bg-alt); }
+  .pin-row.notch { opacity: 0.4; background: rgba(231, 76, 60, 0.1); }
+  .pin-row.highlighted { background: rgba(79, 70, 229, 0.08); }
+
+  .pin-num {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--bg-alt);
+    color: var(--text-light);
+    flex-shrink: 0;
+  }
+
+  .pin-badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+    min-width: 55px;
+    text-align: center;
+  }
+
+  .badge-gnd { background: var(--gnd); color: #fff; }
+  .badge-3v3 { background: var(--pwr); color: #fff; }
+  .badge-usb { background: var(--usb); color: #fff; }
+  .badge-pcie { background: var(--pcie); color: #fff; }
+  .badge-sata { background: var(--sata); color: #fff; }
+  .badge-uart { background: var(--uart); color: #fff; }
+  .badge-gpio { background: var(--gpio); color: #fff; }
+  .badge-nc { background: var(--nc); color: #fff; }
+  .badge-clk { background: var(--clk); color: #fff; }
+  .badge-rfu { background: var(--rfu); color: #fff; }
+  .badge-i2c { background: #8e44ad; color: #fff; }
+  .badge-sdio { background: #16a085; color: #fff; }
+  .badge-reset { background: #c0392b; color: #fff; }
+  .badge-dp { background: #e67e22; color: #fff; }
+
+  .pin-signal {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Center Connector */
+  .connector-view {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+
+  .connector-view h3 {
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .m2-connector {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: var(--bg-alt);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 2rem;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .connector-pins-left, .connector-pins-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 0 4px;
+  }
+
+  .conn-pin {
+    width: 18px;
+    height: 7px;
+    background: #d4af37;
+    border-radius: 1px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .conn-pin.notch-gap {
+    visibility: hidden;
+    height: 7px;
+  }
+
+  .conn-pin.active-gnd { background: var(--gnd); box-shadow: 0 0 6px var(--gnd); }
+  .conn-pin.active-3v3 { background: var(--pwr); box-shadow: 0 0 6px var(--pwr); }
+  .conn-pin.active-usb { background: var(--usb); box-shadow: 0 0 6px var(--usb); }
+  .conn-pin.active-pcie { background: var(--pcie); box-shadow: 0 0 6px var(--pcie); }
+  .conn-pin.active-sata { background: var(--sata); box-shadow: 0 0 6px var(--sata); }
+  .conn-pin.active-uart { background: var(--uart); box-shadow: 0 0 6px var(--uart); }
+  .conn-pin.active-gpio { background: var(--gpio); box-shadow: 0 0 6px var(--gpio); }
+  .conn-pin.active-clk { background: var(--clk); box-shadow: 0 0 6px var(--clk); }
+  .conn-pin.active-i2c { background: #8e44ad; box-shadow: 0 0 6px #8e44ad; }
+  .conn-pin.active-sdio { background: #16a085; box-shadow: 0 0 6px #16a085; }
+  .conn-pin.active-reset { background: #c0392b; box-shadow: 0 0 6px #c0392b; }
+  .conn-pin.active-dp { background: #e67e22; box-shadow: 0 0 6px #e67e22; }
+  .conn-pin.active-rfu { background: #7f8c8d; box-shadow: 0 0 6px #7f8c8d; }
+
+  .connector-body {
+    background: linear-gradient(90deg, #e9ecef, #dee2e6, #e9ecef);
+    width: 100px;
+    border-radius: var(--radius-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: 0 4px;
+  }
+
+  .key-notch-indicator {
+    position: absolute;
+    top: 0;
+    right: -8px;
+    width: 16px;
+    height: 24px;
+    background: var(--bg);
+    border-radius: 0 8px 8px 0;
+    border: 2px solid var(--pwr);
+    border-left: none;
+    z-index: 10;
+  }
+
+  .key-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--bg-alt);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .key-info h4 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .key-info p {
+    color: var(--pwr);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .key-info ul {
+    list-style: none;
+    text-align: left;
+  }
+
+  .key-info li {
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--text-light);
+  }
+
+  .key-info li:last-child { border-bottom: none; }
+
+  /* Signal Table */
+  .signal-table-section {
+    margin: 1.5rem 0;
+  }
+
+  .signal-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .signal-table th {
+    background: var(--bg-alt);
+    padding: 1rem;
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .signal-table td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .signal-table tr:hover td { background: var(--bg-alt); }
+
+  /* Tooltip */
+  .tooltip {
+    position: fixed;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-base);
+    padding: 1rem;
+    font-size: 0.85rem;
+    z-index: 1000;
+    pointer-events: none;
+    max-width: 280px;
+    box-shadow: 0 0 20px -1px #c6eaff;
+    display: none;
+  }
+
+  .tooltip.visible { display: block; }
+  .tooltip .tt-title { font-weight: 700; margin-bottom: 0.5rem; color: var(--text); }
+  .tooltip .tt-detail { color: var(--text-light); line-height: 1.5; }
+
+  footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--accent-gradient);
+    color: #fff;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  }
+
+  .references-section {
+    margin: 2rem 0 1rem 0;
+    padding: 1.5rem;
+    background: var(--bg-alt);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+  }
+
+  .references-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .references-list li {
+    padding: 0.4rem 0;
+    font-size: 0.88rem;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  .references-list li::before {
+    content: "📄 ";
+    font-size: 0.8rem;
+  }
+
+  .references-list a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .references-list a:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-container">
+    <div class="logo">simpleM2</div>
+    <p class="header-desc">Interactive M.2 connector pinout reference. Select a key type to visualize pin assignments per the PCI-SIG M.2 specification.</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Key Selector -->
+  <div class="key-selector">
+    <button class="key-btn active" data-key="ALL">All Pins</button>
+    <button class="key-btn" data-key="A">Key A</button>
+    <button class="key-btn" data-key="B">Key B</button>
+    <button class="key-btn" data-key="E">Key E</button>
+    <button class="key-btn" data-key="M">Key M</button>
+    <button class="key-btn" data-key="AE">Key A+E</button>
+    <button class="key-btn" data-key="BM">Key B+M</button>
+    <div class="b-mode-selector hidden" id="bModeSelector">
+      <button class="b-mode-btn active" data-bmode="pcie">PCIe-based WWAN</button>
+      <button class="b-mode-btn" data-bmode="usb31">USB3.1 Gen1-based WWAN</button>
+      <button class="b-mode-btn" data-bmode="dual">PCIe/USB3.1 Gen1-based WWAN</button>
+    </div>
+  </div>
+
+  <!-- Module Recommender -->
+  <div class="module-section">
+    <h2>Common Module Types (non-normative)</h2>
+    <div class="module-grid" id="moduleGrid"></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-color" style="background:var(--gnd)"></div>GND</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--pwr)"></div>3.3V</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--usb)"></div>USB</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--pcie)"></div>PCIe</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--sata)"></div>SATA</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--uart)"></div>UART</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--gpio)"></div>GPIO</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--clk)"></div>CLK</div>
+    <div class="legend-item"><div class="legend-color" style="background:#8e44ad"></div>I2C</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--sdio)"></div>SDIO</div>
+    <div class="legend-item"><div class="legend-color" style="background:var(--nc)"></div>NC</div>
+  </div>
+
+  <!-- Main Pinout View -->
+  <div class="main-layout">
+    <!-- Left pins (odd) -->
+    <div class="pin-column" id="leftPins">
+      <h3>Odd Pins (1-75) — TOP</h3>
+      <div id="oddPinRows"></div>
+    </div>
+
+    <!-- Center Connector -->
+    <div class="connector-view">
+      <h3>M.2 Connector</h3>
+      <div class="m2-connector">
+        <div class="connector-pins-left" id="leftConnPins"></div>
+        <div class="connector-body">
+          <span style="color:#6c757d;font-size:0.75rem;writing-mode:vertical-rl;transform:rotate(180deg);">M.2 Module</span>
+          <div class="key-notch-indicator" id="notchIndicator"></div>
+        </div>
+        <div class="connector-pins-right" id="rightConnPins"></div>
+      </div>
+      <div class="key-info" id="keyInfo">
+        <h4>Select a Key Type</h4>
+        <ul><li>Click the buttons above to view the pinout</li></ul>
+      </div>
+    </div>
+
+    <!-- Right pins (even) -->
+    <div class="pin-column" id="rightPins">
+      <h3>Even Pins (2-74) — BOTTOM</h3>
+      <div id="evenPinRows"></div>
+    </div>
+  </div>
+
+  <!-- Signal Table -->
+  <div class="signal-table-section">
+    <h2 class="section-title">Complete Signal Table</h2>
+    <table class="signal-table">
+      <thead>
+        <tr><th>Pin</th><th>Signal</th><th>Type</th><th>Keys</th></tr>
+      </thead>
+      <tbody id="signalTableBody"></tbody>
+    </table>
+  </div>
+
+<div class="references-section">
+  <h2 class="section-title">References & Sources</h2>
+  <ul class="references-list">
+    <li><a href="https://pcisig.com/specifications" target="_blank" rel="noopener">PCI-SIG — PCI Express M.2 Specification Revision 1.0</a> (official specification, member access)</li>
+    <li><a href="https://en.wikipedia.org/wiki/M.2" target="_blank" rel="noopener">Wikipedia — M.2</a> (form-factor and keying overview)</li>
+  </ul>
+</div>
+
+</div>
+
+<footer>
+  M.2 Key Pinout Visualizer — Based on PCI-SIG M.2 / NGFF specifications — Created by <a href="https://github.com/insidebits" target="_blank" rel="noopener">insidebits</a>
+</footer>
+
+<!-- Tooltip -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-title"></div>
+  <div class="tt-detail"></div>
+</div>
+
+<script>
+// ===== M.2 PIN DEFINITIONS =====
+// Based on PCI-SIG M.2 Specification
+// Each pin has different functions depending on the socket type
+// Socket 1 = Key A/E, Socket 2 = Key B, Socket 3 = Key M
+
+const pinDefinitions = {
+  1: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "CONFIG_3", type: "gpio", desc: "Configuration 3 (module type detect)" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  2: {
+    A: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    E: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    B: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  3: {
+    A: { signal: "USB_D+", type: "usb", desc: "USB 2.0 Data +" },
+    E: { signal: "USB_D+", type: "usb", desc: "USB 2.0 Data +" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  4: {
+    A: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    E: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    B: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  5: {
+    A: { signal: "USB_D-", type: "usb", desc: "USB 2.0 Data -" },
+    E: { signal: "USB_D-", type: "usb", desc: "USB 2.0 Data -" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "PETn3", type: "pcie", desc: "PCIe Tx lane 3 -" }
+  },
+  6: {
+    A: { signal: "LED_1#", type: "gpio", desc: "LED indicator 1" },
+    E: { signal: "LED_1#", type: "gpio", desc: "LED indicator 1" },
+    B: { signal: "FULL_CARD_POWER_OFF#", type: "gpio", desc: "Full card power off" },
+    M: { signal: "PWRDIS", type: "gpio", desc: "Power disable (active high)" }
+  },
+  7: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "USB_D+", type: "usb", desc: "USB D+" },
+    M: { signal: "PETp3", type: "pcie", desc: "PCIe Tx lane 3 +" }
+  },
+  8: {
+    A: { signal: "W_DISABLE1#", type: "gpio", desc: "Wireless disable 1" },
+    E: { signal: "PCM_CLK/I2S_SCK", type: "uart", desc: "PCM/I2S clock" },
+    AE: { signal: "LED_2#", type: "gpio", desc: "LED 2" },
+    B: { signal: "W_DISABLE1#", type: "gpio", desc: "Wireless disable 1" },
+    M: { signal: "PLN#", type: "gpio", desc: "Power loss notification (active low)" }
+  },
+  9: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "SDIO CLK/SYSCLK", type: "sdio", desc: "SDIO clock" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "USB_D-", type: "usb", desc: "USB 2.0 Data -" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  10: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "PCM_SYNC/I2S WS", type: "gpio", desc: "PCM sync / I2S word select" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "GPIO_9/LED_1#", type: "gpio", desc: "GPIO 9 / LED 1" },
+    M: { signal: "LED_1#", type: "gpio", desc: "LED indicator 1" }
+  },
+  11: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "SDIO CMD", type: "sdio", desc: "SDIO command" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "PERn3", type: "pcie", desc: "PCIe Rx lane 3 -" }
+  },
+  12: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "PCM_OUT/I2S SD_OUT", type: "gpio", desc: "PCM data out" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  13: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "SDIO DATA0", type: "sdio", desc: "SDIO data 0" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "PERp3", type: "pcie", desc: "PCIe Rx lane 3 +" }
+  },
+  14: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "PCM_IN/I2S SD_IN", type: "gpio", desc: "PCM data in" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  15: {
+    A: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    E: { signal: "SDIO DATA1", type: "sdio", desc: "SDIO data 1" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key A notch" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  16: {
+    A: { signal: "LED_2#", type: "gpio", desc: "LED indicator 2" },
+    E: { signal: "LED_2#", type: "gpio", desc: "LED indicator 2" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  17: {
+    A: { signal: "DP_MLDIR", type: "dp", desc: "DisplayPort main link direction" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "PETn2", type: "pcie", desc: "PCIe Tx lane 2 -" }
+  },
+  18: {
+    A: { signal: "VIO_CFG", type: "gpio", desc: "Sideband I/O voltage config (GND=3.3V, NC=1.8V)" },
+    E: { signal: "VIO_CFG", type: "gpio", desc: "Sideband I/O voltage config (GND=3.3V, NC=1.8V)" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  19: {
+    A: { signal: "DP_ML3n", type: "dp", desc: "DisplayPort main link 3 -" },
+    E: { signal: "SDIO DATA3", type: "sdio", desc: "SDIO data 3" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "NOTCH", type: "nc", desc: "Key B notch" },
+    M: { signal: "PETp2", type: "pcie", desc: "PCIe Tx lane 2 +" }
+  },
+  20: {
+    A: { signal: "DP_AUXn", type: "dp", desc: "DisplayPort AUX -" },
+    E: { signal: "UART WAKE#", type: "uart", desc: "UART wake" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "GPIO_5", type: "gpio", desc: "General purpose I/O 5" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  21: {
+    A: { signal: "DP_ML3p", type: "dp", desc: "DisplayPort main link 3 +" },
+    E: { signal: "SDIO WAKE#", type: "sdio", desc: "SDIO wake" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "CONFIG_0", type: "gpio", desc: "Configuration 0 (module type)" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  22: {
+    A: { signal: "DP_AUXp", type: "dp", desc: "DisplayPort AUX +" },
+    E: { signal: "UART TXD", type: "uart", desc: "UART transmit data" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "GPIO_6", type: "gpio", desc: "General purpose I/O 6" },
+    M: { signal: "VIO 1.8V", type: "pwr", desc: "1.8V I/O voltage supply" }
+  },
+  23: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "SDIO RESET#/Tx_BLANKING", type: "sdio", desc: "SDIO reset / TX blanking" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "GPIO_11/WoWWAN#/HSIC_DATA", type: "gpio", desc: "GPIO 11 / WoWWAN / HSIC data" },
+    M: { signal: "PERn2", type: "pcie", desc: "PCIe Rx lane 2 -" }
+  },
+  24: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "GPIO_7", type: "gpio", desc: "General purpose I/O 7" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  25: {
+    A: { signal: "DP_ML2n", type: "dp", desc: "DisplayPort main link 2 -" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "DPR", type: "gpio", desc: "Dynamic power reduction" },
+    M: { signal: "PERp2", type: "pcie", desc: "PCIe Rx lane 2 +" }
+  },
+  26: {
+    A: { signal: "DP_ML1n", type: "dp", desc: "DisplayPort main link 1 -" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "GPIO_10/W_DISABLE2#/HSIC_STROBE", type: "gpio", desc: "GPIO 10 / W_DISABLE2 / HSIC strobe" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  27: {
+    A: { signal: "DP_ML2p", type: "dp", desc: "DisplayPort main link 2 +" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  28: {
+    A: { signal: "DP_ML1p", type: "dp", desc: "DisplayPort main link 1 +" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "GPIO_8/PLA_S2#", type: "gpio", desc: "GPIO 8 / Power Loss Acknowledge S2" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  29: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "PETn1", type: "pcie", desc: "PCIe Tx lane 1 (USB3.1 Gen1 Tx- in USB mode)" },
+    M: { signal: "PETn1", type: "pcie", desc: "PCIe Tx lane 1 -" }
+  },
+  30: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "UIM_RESET", type: "gpio", desc: "UIM reset" },
+    M: { signal: "PLA_S3#", type: "gpio", desc: "Power Loss Acknowledge S3" }
+  },
+  31: {
+    A: { signal: "DP_HPD", type: "dp", desc: "DisplayPort hot plug detect" },
+    E: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    AE: { signal: "NOTCH", type: "nc", desc: "Key E notch" },
+    B: { signal: "PETp1", type: "pcie", desc: "PCIe Tx lane 1 +" },
+    M: { signal: "PETp1", type: "pcie", desc: "PCIe Tx lane 1 +" }
+  },
+  32: {
+    A: { signal: "DP_ML0n", type: "dp", desc: "DisplayPort main link 0 -" },
+    E: { signal: "UART RXD", type: "uart", desc: "UART receive data" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "UIM_CLK", type: "gpio", desc: "UIM clock" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  33: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  34: {
+    A: { signal: "DP_ML0p", type: "dp", desc: "DisplayPort main link 0 +" },
+    E: { signal: "UART RTS", type: "uart", desc: "UART request to send" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "UIM_DATA", type: "gpio", desc: "UIM data" },
+    M: { signal: "USB_D+", type: "usb", desc: "USB 2.0 D+" }
+  },
+  35: {
+    A: { signal: "PERp0", type: "pcie", desc: "PCIe Rx lane 0 +" },
+    E: { signal: "PERp0", type: "pcie", desc: "PCIe Rx lane 0 +" },
+    B: { signal: "PERn1", type: "pcie", desc: "PCIe Rx lane 1 -" },
+    M: { signal: "PERn1", type: "pcie", desc: "PCIe Rx lane 1 -" }
+  },
+  36: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "UART CTS", type: "uart", desc: "UART clear to send" },
+    AE: { signal: "N/C", type: "nc", desc: "Not connected (combo A+E)" },
+    B: { signal: "UIM_PWR", type: "gpio", desc: "UIM power" },
+    M: { signal: "USB_D-", type: "usb", desc: "USB 2.0 D-" }
+  },
+  37: {
+    A: { signal: "PERn0", type: "pcie", desc: "PCIe Rx lane 0 -" },
+    E: { signal: "PERn0", type: "pcie", desc: "PCIe Rx lane 0 -" },
+    B: { signal: "PERp1", type: "pcie", desc: "PCIe Rx lane 1 +" },
+    M: { signal: "PERp1", type: "pcie", desc: "PCIe Rx lane 1 +" }
+  },
+  38: {
+    A: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    E: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    B: { signal: "N/C", type: "nc", desc: "Not connected" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  39: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  40: {
+    A: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    E: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    B: { signal: "GPIO_0", type: "gpio", desc: "General purpose I/O 0" },
+    M: { signal: "SMB_CLK", type: "i2c", desc: "SMBus clock" }
+  },
+  41: {
+    A: { signal: "PETp0", type: "pcie", desc: "PCIe Tx lane 0 +" },
+    E: { signal: "PETp0", type: "pcie", desc: "PCIe Tx lane 0 +" },
+    B: { signal: "PETn0", type: "pcie", desc: "PCIe Tx lane 0 -" },
+    M: { signal: "PETn0", type: "pcie", desc: "PCIe Tx lane 0 -" }
+  },
+  42: {
+    A: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    E: { signal: "VENDOR DEFINED", type: "rfu", desc: "Vendor defined" },
+    B: { signal: "GPIO_1", type: "gpio", desc: "General purpose I/O 1" },
+    M: { signal: "SMB_DATA", type: "i2c", desc: "SMBus data" }
+  },
+  43: {
+    A: { signal: "PETn0", type: "pcie", desc: "PCIe Tx lane 0 -" },
+    E: { signal: "PETn0", type: "pcie", desc: "PCIe Tx lane 0 -" },
+    B: { signal: "PETp0", type: "pcie", desc: "PCIe Tx lane 0 +" },
+    M: { signal: "PETp0", type: "pcie", desc: "PCIe Tx lane 0 +" }
+  },
+  44: {
+    A: { signal: "COEX3", type: "gpio", desc: "Coexistence 3" },
+    E: { signal: "COEX3", type: "gpio", desc: "Coexistence 3" },
+    B: { signal: "GPIO_2", type: "gpio", desc: "General purpose I/O 2" },
+    M: { signal: "ALERT#", type: "gpio", desc: "SMBus alert" }
+  },
+  45: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  46: {
+    A: { signal: "COEX_TXD", type: "gpio", desc: "Coexistence transmit" },
+    E: { signal: "COEX_TXD", type: "gpio", desc: "Coexistence transmit" },
+    B: { signal: "GPIO_3", type: "gpio", desc: "General purpose I/O 3" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  47: {
+    A: { signal: "REFCLKp0", type: "clk", desc: "PCIe reference clock +" },
+    E: { signal: "REFCLKp0", type: "clk", desc: "PCIe reference clock +" },
+    B: { signal: "PERn0", type: "pcie", desc: "PCIe Rx lane 0 -" },
+    M: { signal: "PERn0", type: "pcie", desc: "PCIe Rx lane 0 -" }
+  },
+  48: {
+    A: { signal: "COEX_RXD", type: "gpio", desc: "Coexistence receive" },
+    E: { signal: "COEX_RXD", type: "gpio", desc: "Coexistence receive" },
+    B: { signal: "GPIO_4", type: "gpio", desc: "General purpose I/O 4" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  49: {
+    A: { signal: "REFCLKn0", type: "clk", desc: "PCIe reference clock -" },
+    E: { signal: "REFCLKn0", type: "clk", desc: "PCIe reference clock -" },
+    B: { signal: "PERp0", type: "pcie", desc: "PCIe Rx lane 0 +" },
+    M: { signal: "PERp0", type: "pcie", desc: "PCIe Rx lane 0 +" }
+  },
+  50: {
+    A: { signal: "SUSCLK", type: "clk", desc: "32.768 kHz suspend clock" },
+    E: { signal: "SUSCLK", type: "clk", desc: "32.768 kHz suspend clock" },
+    B: { signal: "PERST#", type: "gpio", desc: "PCIe reset" },
+    M: { signal: "PERST#", type: "gpio", desc: "PCIe reset" }
+  },
+  51: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  52: {
+    A: { signal: "PERST0#", type: "gpio", desc: "PCIe reset 0" },
+    E: { signal: "PERST0#", type: "gpio", desc: "PCIe reset 0" },
+    B: { signal: "CLKREQ#", type: "clk", desc: "PCIe clock request" },
+    M: { signal: "CLKREQ#", type: "clk", desc: "PCIe clock request" }
+  },
+  53: {
+    A: { signal: "CLKREQ0#", type: "clk", desc: "PCIe clock request 0" },
+    E: { signal: "CLKREQ0#", type: "clk", desc: "PCIe clock request 0" },
+    B: { signal: "N/C", type: "nc", desc: "Not connected" },
+    M: { signal: "REFCLKn", type: "clk", desc: "PCIe reference clock -" }
+  },
+  54: {
+    A: { signal: "W_DISABLE2#", type: "gpio", desc: "Wireless disable 2" },
+    E: { signal: "W_DISABLE2#", type: "gpio", desc: "Wireless disable 2" },
+    B: { signal: "PEWAKE#", type: "gpio", desc: "PCIe wake" },
+    M: { signal: "PEWAKE#", type: "gpio", desc: "PCIe wake" }
+  },
+  55: {
+    A: { signal: "PEWAKE0#", type: "gpio", desc: "PCIe wake 0" },
+    E: { signal: "PEWAKE0#", type: "gpio", desc: "PCIe wake 0" },
+    B: { signal: "N/C", type: "nc", desc: "Not connected" },
+    M: { signal: "REFCLKp", type: "clk", desc: "PCIe reference clock +" }
+  },
+  56: {
+    A: { signal: "W_DISABLE1#", type: "gpio", desc: "Wireless disable 1" },
+    E: { signal: "W_DISABLE1#", type: "gpio", desc: "Wireless disable 1" },
+    B: { signal: "N/C", type: "nc", desc: "Not connected" },
+    M: { signal: "MFG_DATA", type: "rfu", desc: "Manufacturing data" }
+  },
+  57: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  58: {
+    A: { signal: "I2C_DATA", type: "i2c", desc: "I2C data" },
+    E: { signal: "I2C_DATA", type: "i2c", desc: "I2C data" },
+    B: { signal: "N/C", type: "nc", desc: "Not connected" },
+    M: { signal: "MFG_CLOCK", type: "rfu", desc: "Manufacturing clock" }
+  },
+  59: {
+    A: { signal: "PERp1", type: "pcie", desc: "PCIe Rx lane 1 +" },
+    E: { signal: "RESERVED/PERp1", type: "rfu", desc: "Reserved / PCIe Rx lane 1 +" },
+    B: { signal: "ANTCTL0", type: "gpio", desc: "Antenna control 0" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  60: {
+    A: { signal: "I2C_CLK", type: "i2c", desc: "I2C clock" },
+    E: { signal: "I2C_CLK", type: "i2c", desc: "I2C clock" },
+    B: { signal: "COEX3", type: "gpio", desc: "Coexistence 3" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  61: {
+    A: { signal: "PERn1", type: "pcie", desc: "PCIe Rx lane 1 -" },
+    E: { signal: "RESERVED/PERn1", type: "rfu", desc: "Reserved / PCIe Rx lane 1 -" },
+    B: { signal: "ANTCTL1", type: "gpio", desc: "Antenna control 1" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  62: {
+    A: { signal: "ALERT#", type: "gpio", desc: "SMBus alert" },
+    E: { signal: "ALERT#", type: "gpio", desc: "SMBus alert" },
+    B: { signal: "COEX_RXD", type: "gpio", desc: "Coexistence receive" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  63: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "ANTCTL2", type: "gpio", desc: "Antenna control 2" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  64: {
+    A: { signal: "VIO 1.8V", type: "pwr", desc: "1.8V I/O voltage supply" },
+    E: { signal: "VIO 1.8V", type: "pwr", desc: "1.8V I/O voltage supply" },
+    B: { signal: "COEX_TXD", type: "gpio", desc: "Coexistence transmit" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  65: {
+    A: { signal: "PETp1", type: "pcie", desc: "PCIe Tx lane 1 +" },
+    E: { signal: "RESERVED/PETp1", type: "rfu", desc: "Reserved / PCIe Tx lane 1 +" },
+    B: { signal: "ANTCTL3", type: "gpio", desc: "Antenna control 3" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  66: {
+    A: { signal: "PERST1#", type: "gpio", desc: "PCIe reset 1" },
+    E: { signal: "UIM_SWP/PERST1#", type: "gpio", desc: "UIM SWP / PCIe reset 1" },
+    B: { signal: "SIM_DETECT", type: "gpio", desc: "SIM card detect" },
+    M: { signal: "NOTCH", type: "nc", desc: "Key M notch" }
+  },
+  67: {
+    A: { signal: "PETn1", type: "pcie", desc: "PCIe Tx lane 1 -" },
+    E: { signal: "RESERVED/PETn1", type: "rfu", desc: "Reserved / PCIe Tx lane 1 -" },
+    B: { signal: "RESET#", type: "gpio", desc: "Reset" },
+    M: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  68: {
+    A: { signal: "CLKREQ1#", type: "clk", desc: "PCIe clock request 1" },
+    E: { signal: "UIM_POWER_SNK/CLKREQ1#", type: "gpio", desc: "UIM power sink / clock req 1" },
+    B: { signal: "SUSCLK", type: "clk", desc: "32.768 kHz suspend clock" },
+    M: { signal: "SUSCLK", type: "clk", desc: "32.768 kHz suspend clock" }
+  },
+  69: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "CONFIG_1", type: "gpio", desc: "Configuration 1" },
+    M: { signal: "PEDET", type: "gpio", desc: "PCIe detect (NC = PCIe mode)" }
+  },
+  70: {
+    A: { signal: "PEWAKE1#", type: "gpio", desc: "PCIe wake 1" },
+    E: { signal: "UIM_POWER_SRC/GPIO1/PEWAKE1#", type: "gpio", desc: "UIM power src / GPIO1 / wake 1" },
+    B: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  71: {
+    A: { signal: "REFCLKp1", type: "clk", desc: "Ref clock 1 +" },
+    E: { signal: "RESERVED/REFCLKp1", type: "rfu", desc: "Reserved / ref clock 1 +" },
+    B: { signal: "GND", type: "gnd", desc: "Ground" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  },
+  72: {
+    A: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    E: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    B: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  73: {
+    A: { signal: "REFCLKn1", type: "clk", desc: "Ref clock 1 -" },
+    E: { signal: "RESERVED/REFCLKn1", type: "rfu", desc: "Reserved / ref clock 1 -" },
+    B: { signal: "VIO_CFG", type: "gpio", desc: "Sideband I/O voltage config (GND=3.3V, NC=1.8V)" },
+    M: { signal: "VIO_CFG", type: "gpio", desc: "Sideband I/O voltage config (GND=3.3V, NC=1.8V)" }
+  },
+  74: {
+    A: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    E: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    B: { signal: "3.3V", type: "3v3", desc: "3.3V power" },
+    M: { signal: "3.3V", type: "3v3", desc: "3.3V power" }
+  },
+  75: {
+    A: { signal: "GND", type: "gnd", desc: "Ground" },
+    E: { signal: "GND", type: "gnd", desc: "Ground" },
+    B: { signal: "CONFIG_2", type: "gpio", desc: "Configuration 2" },
+    M: { signal: "GND", type: "gnd", desc: "Ground" }
+  }
+};
+
+const keyNotches = {
+  A:  { oddPins: [9, 11, 13, 15], evenPins: [8, 10, 12, 14], label: "Key A (pins 8-15)" },
+  B:  { oddPins: [13, 15, 17, 19], evenPins: [12, 14, 16, 18], label: "Key B (pins 12-19)" },
+  E:  { oddPins: [25, 27, 29, 31], evenPins: [24, 26, 28, 30], label: "Key E (pins 24-31)" },
+  M:  { oddPins: [59, 61, 63, 65], evenPins: [60, 62, 64, 66], label: "Key M (pins 59-66)" }
+};
+
+function getNotchPins(key) {
+  if (key === "AE") return { oddPins: [...keyNotches.A.oddPins, ...keyNotches.E.oddPins], evenPins: [...keyNotches.A.evenPins, ...keyNotches.E.evenPins] };
+  if (key === "BM") return { oddPins: [...keyNotches.B.oddPins, ...keyNotches.M.oddPins], evenPins: [...keyNotches.B.evenPins, ...keyNotches.M.evenPins] };
+  return keyNotches[key] || null;
+}
+
+const modules = [
+  { name: "WiFi/BT", icon: "📶", key: "A+E", interfaces: "PCIe x1, USB 2.0, CNVi", desc: "WiFi + Bluetooth combo cards" },
+  { name: "NVMe SSD", icon: "💾", key: "M", interfaces: "PCIe x4, NVMe", desc: "High-speed NVMe SSDs" },
+  { name: "SATA SSD", icon: "🗄️", key: "B", interfaces: "SATA III 6Gbps", desc: "SATA SSD drives" },
+  { name: "Cellular 5G/LTE", icon: "📡", key: "B", interfaces: "USB 3.0, PCIe x2, UART, I2C", desc: "5G NR, 4G/LTE, WWAN modules" },
+  { name: "GNSS/GPS", icon: "🛰️", key: "A+E", interfaces: "USB 2.0, UART, I2C", desc: "Satellite navigation receivers" },
+  { name: "LPWAN", icon: "🌐", key: "B", interfaces: "UART, SPI, GPIO, I2C", desc: "Low-power wide-area network modules" },
+  { name: "AI Accel (Key E)", icon: "🧠", key: "E", interfaces: "PCIe x1, USB 2.0", desc: "Edge AI co-processors (Key E)" },
+  { name: "AI Accel (Key M)", icon: "🧠", key: "M", interfaces: "PCIe x2/x4", desc: "High-performance AI modules" },
+  { name: "SDR", icon: "📻", key: "B+M", interfaces: "PCIe x2, USB 3.0", desc: "Software Defined Radio" },
+  { name: "WiFi (legacy)", icon: "📶", key: "A", interfaces: "PCIe x1, USB 2.0", desc: "Legacy WiFi cards (pre-2015)" }
+];
+
+const keyDescriptions = {
+  ALL: { title: "All Pins (75)", uses: ["Full M.2 connector visualization", "75 pins: 38 odd (left) + 37 even (right)", "Power: 3.3V on pins 2, 4"] },
+  A: { title: "Key A (Socket 1)", notch: "Pins 8-15 (right side)", uses: ["Wi-Fi, WWAN, GPS, Bluetooth, NFC", "2x PCIe x1 + USB 2.0 + I2C + DisplayPort", "Legacy WiFi cards (pre-2015)", "Notch between pins 8-15"] },
+  B: { title: "Key B (Socket 2)", notch: "Pins 12-19 (left side)", uses: ["SATA SSD, WWAN / 5G / LTE / NB-IoT", "LPWAN (LoRa, Sigfox)", "SATA, PCIe x2, USB 2.0/3.0, I2C, SMBus", "Notch between pins 12-19"] },
+  E: { title: "Key E (Socket 1)", notch: "Pins 24-31 (center)", uses: ["Wi-Fi, WWAN, GPS, Bluetooth, NFC", "Edge AI accelerators (Key E)", "2x PCIe x1 + USB 2.0 + I2C + SDIO + UART + CNVi", "Modern WiFi/BT combo cards", "Notch between pins 24-31"] },
+  M: { title: "Key M (Socket 3)", notch: "Pins 59-66 (left side)", uses: ["NVMe SSD (PCIe x4)", "Edge AI accelerators (Key M)", "SATA III (fallback), SMBus", "High speed up to 32Gbps (PCIe Gen3 x4)"] },
+  AE: { title: "Key A+E (Socket 1)", notch: "Pins 8-15 + 24-31", uses: ["Wi-Fi + BT combo cards (dual notch)", "GNSS/GPS receivers", "CNVi + discrete WiFi", "Most common in modern laptops"] },
+  BM: { title: "Key B+M (Socket 2+3)", notch: "Pins 12-19 + 59-66", uses: ["SSD dual-mode (SATA + PCIe x2)", "Edge AI accelerators (B+M)", "Maximum storage compatibility", "Common in consumer SSDs"] }
+};
+
+let currentKey = "ALL";
+let keyBMode = "pcie";
+
+// Key B mode overrides (Rev 4.0, Tables 3-20, 3-21, 3-22)
+const keyBModeOverrides = {
+  // USB3.1 Gen1-based WWAN (Table 3-20): USB3.1 on 29-37, NO PCIe
+  usb31: {
+    29: { signal: "USB3.1-Tx-", type: "usb", desc: "USB 3.1 Gen1 transmit -" },
+    31: { signal: "USB3.1-Tx+", type: "usb", desc: "USB 3.1 Gen1 transmit +" },
+    35: { signal: "USB3.1-Rx-", type: "usb", desc: "USB 3.1 Gen1 receive -" },
+    37: { signal: "USB3.1-Rx+", type: "usb", desc: "USB 3.1 Gen1 receive +" },
+    41: { signal: "N/C", type: "nc", desc: "Not connected" },
+    43: { signal: "N/C", type: "nc", desc: "Not connected" },
+    47: { signal: "N/C", type: "nc", desc: "Not connected" },
+    49: { signal: "N/C", type: "nc", desc: "Not connected" },
+    50: { signal: "N/C", type: "nc", desc: "Not connected" },
+    52: { signal: "N/C", type: "nc", desc: "Not connected" },
+    53: { signal: "N/C", type: "nc", desc: "Not connected" },
+    54: { signal: "N/C", type: "nc", desc: "Not connected" },
+    55: { signal: "N/C", type: "nc", desc: "Not connected" }
+  },
+  // PCIe/USB3.1 Gen1-based WWAN (Table 3-22): USB3.1 on 29-37 + PCIe on 41-55
+  dual: {
+    29: { signal: "USB3.1-Tx-", type: "usb", desc: "USB 3.1 Gen1 transmit -" },
+    31: { signal: "USB3.1-Tx+", type: "usb", desc: "USB 3.1 Gen1 transmit +" },
+    35: { signal: "USB3.1-Rx-", type: "usb", desc: "USB 3.1 Gen1 receive -" },
+    37: { signal: "USB3.1-Rx+", type: "usb", desc: "USB 3.1 Gen1 receive +" }
+  }
+};
+
+function getBadgeClass(type) { return `badge-${type}`; }
+
+function getPinDefinition(pinNum, key) {
+  const pinDef = pinDefinitions[pinNum];
+  if (!pinDef) return null;
+  
+  // ALL view: show first active socket signal
+  if (key === "ALL") {
+    const order = ["M", "E", "B", "A"];
+    for (const s of order) {
+      if (pinDef[s] && pinDef[s].signal !== "NOTCH" && pinDef[s].signal !== "NC") {
+        return pinDef[s];
+      }
+    }
+    for (const s of order) {
+      if (pinDef[s]) return pinDef[s];
+    }
+    return { signal: "NC", type: "nc", desc: "Not connected" };
+  }
+  
+  // Handle combo keys
+  if (key === "AE") {
+    if (pinDef.AE) return pinDef.AE;
+    return pinDef.A || pinDef.E || { signal: "NC", type: "nc", desc: "Not connected" };
+  }
+  
+  if (key === "BM") {
+    // B+M: uses Socket 2 (B) functions, notches at B (12-19) and M (59-66)
+    // Note: B+M is only for SSDs (SATA or PCIe), not WWAN. No mode switching applies.
+    const inBNotch = pinNum >= 12 && pinNum <= 19;
+    const inMNotch = pinNum >= 59 && pinNum <= 66;
+    if (inBNotch || inMNotch) return { signal: "NOTCH", type: "nc", desc: "Combo notch (B+M)" };
+    return pinDef.B || { signal: "NC", type: "nc", desc: "Not connected" };
+  }
+  
+  // Single key lookup
+  if (pinDef[key]) {
+    // Apply Key B mode overrides
+    if (key === "B" && keyBMode !== "pcie") {
+      const override = keyBModeOverrides[keyBMode];
+      if (override && override[pinNum]) return override[pinNum];
+    }
+    return pinDef[key];
+  }
+  
+  // Fallback
+  return { signal: "NC", type: "nc", desc: "Not connected" };
+}
+
+function isPinInNotch(pinNum, key) {
+  const def = getPinDefinition(pinNum, key);
+  return def && def.signal === "NOTCH";
+}
+
+function isPinActiveForKey(pinNum, key) {
+  const def = getPinDefinition(pinNum, key);
+  return def && def.signal !== "NOTCH" && def.signal !== "NC";
+}
+
+function renderPinRows() {
+  const oddContainer = document.getElementById('oddPinRows');
+  const evenContainer = document.getElementById('evenPinRows');
+  oddContainer.innerHTML = '';
+  evenContainer.innerHTML = '';
+
+  for (let i = 1; i <= 75; i += 2) {
+    const def = pinDefinitions[i];
+    const row = createPinRow(i, def);
+    oddContainer.appendChild(row);
+  }
+
+  for (let i = 2; i <= 74; i += 2) {
+    const def = pinDefinitions[i];
+    const row = createPinRow(i, def);
+    evenContainer.appendChild(row);
+  }
+}
+
+function createPinRow(pinNum, def) {
+  const row = document.createElement('div');
+  row.className = 'pin-row';
+  row.dataset.pin = pinNum;
+
+  // Get the socket-specific definition for the current key
+  const socketDef = getPinDefinition(pinNum, currentKey);
+  const inNotch = socketDef && socketDef.signal === "NOTCH";
+  
+  if (inNotch) row.classList.add('notch');
+
+  const isActive = socketDef && socketDef.signal !== "NOTCH" && socketDef.signal !== "NC";
+  if (isActive && !inNotch) row.classList.add('highlighted');
+
+  const badgeText = inNotch ? 'NOTCH' : (socketDef ? socketDef.signal : 'NC');
+  const badgeClass = inNotch ? 'badge-nc' : (socketDef ? getBadgeClass(socketDef.type) : 'badge-nc');
+  const descText = inNotch ? 'Not available (key notch)' : (socketDef ? socketDef.desc : 'Not connected');
+
+  row.innerHTML = `
+    <div class="pin-num">${pinNum}</div>
+    <div class="pin-badge ${badgeClass}">${badgeText}</div>
+    <div class="pin-signal">${descText}</div>
+  `;
+
+  row.addEventListener('mouseenter', showTooltip);
+  row.addEventListener('mouseleave', hideTooltip);
+  return row;
+}
+
+function renderConnector() {
+  const leftConnPins = document.getElementById('leftConnPins');
+  const rightConnPins = document.getElementById('rightConnPins');
+  const notchIndicator = document.getElementById('notchIndicator');
+  leftConnPins.innerHTML = '';
+  rightConnPins.innerHTML = '';
+
+  const oddPins = [];
+  for (let i = 1; i <= 75; i += 2) oddPins.push(i);
+  const evenPins = [];
+  for (let i = 2; i <= 74; i += 2) evenPins.push(i);
+
+  const totalSlots = 38;
+
+  for (let i = 0; i < totalSlots; i++) {
+    const pinLeft = document.createElement('div');
+    pinLeft.className = 'conn-pin';
+    const pinRight = document.createElement('div');
+    pinRight.className = 'conn-pin';
+
+    const oddPin = oddPins[i] || null;
+    const evenPin = evenPins[i] || null;
+
+    if (currentKey !== "ALL") {
+      // Check notch using socket-specific definition
+      if (oddPin) {
+        const oddDef = getPinDefinition(oddPin, currentKey);
+        if (oddDef && oddDef.signal === "NOTCH") pinLeft.classList.add('notch-gap');
+        else if (oddDef && oddDef.signal !== "NC") pinLeft.classList.add(`active-${oddDef.type}`);
+      }
+      
+      if (evenPin) {
+        const evenDef = getPinDefinition(evenPin, currentKey);
+        if (evenDef && evenDef.signal === "NOTCH") pinRight.classList.add('notch-gap');
+        else if (evenDef && evenDef.signal !== "NC") pinRight.classList.add(`active-${evenDef.type}`);
+      }
+    }
+
+    if (!oddPin) pinLeft.style.visibility = 'hidden';
+    if (!evenPin) pinRight.style.visibility = 'hidden';
+
+    leftConnPins.appendChild(pinLeft);
+    rightConnPins.appendChild(pinRight);
+  }
+
+  if (currentKey !== "ALL") {
+    const notch = getNotchPins(currentKey);
+    if (notch && notch.oddPins.length > 0) {
+      const notchGroups = [];
+      if (currentKey === "AE") notchGroups.push(keyNotches.A, keyNotches.E);
+      else if (currentKey === "BM") notchGroups.push(keyNotches.B, keyNotches.M);
+      else if (keyNotches[currentKey]) notchGroups.push(keyNotches[currentKey]);
+
+      const existingIndicators = document.querySelectorAll('.key-notch-indicator');
+      existingIndicators.forEach(el => { if (el.id !== 'notchIndicator') el.remove(); });
+
+      const leftPinElements = leftConnPins.querySelectorAll('.conn-pin');
+      const containerHeight = document.querySelector('.connector-body').offsetHeight;
+
+      function positionNotchIndicator(el, notchDef) {
+        const firstNotchPin = Math.min(...notchDef.oddPins);
+        const slotIndex = (firstNotchPin - 1) / 2;
+        const totalSlots = 38;
+        // Calculate percentage position based on slot index
+        const pct = (slotIndex / (totalSlots - 1)) * 100;
+        el.style.top = `calc(${pct}% - 12px)`;
+        el.style.display = 'block';
+      }
+
+      positionNotchIndicator(notchIndicator, notchGroups[0]);
+
+      if (notchGroups.length > 1) {
+        let secondIndicator = document.getElementById('notchIndicator2');
+        if (!secondIndicator) {
+          secondIndicator = document.createElement('div');
+          secondIndicator.id = 'notchIndicator2';
+          secondIndicator.className = 'key-notch-indicator';
+          document.querySelector('.connector-body').appendChild(secondIndicator);
+        }
+        positionNotchIndicator(secondIndicator, notchGroups[1]);
+      } else {
+        const secondIndicator = document.getElementById('notchIndicator2');
+        if (secondIndicator) secondIndicator.style.display = 'none';
+      }
+    } else {
+      notchIndicator.style.display = 'none';
+      const secondIndicator = document.getElementById('notchIndicator2');
+      if (secondIndicator) secondIndicator.style.display = 'none';
+    }
+  } else {
+    notchIndicator.style.display = 'none';
+    const secondIndicator = document.getElementById('notchIndicator2');
+    if (secondIndicator) secondIndicator.style.display = 'none';
+  }
+}
+
+function renderKeyInfo() {
+  const info = document.getElementById('keyInfo');
+  const desc = keyDescriptions[currentKey];
+  if (!desc) return;
+
+  let notchText = desc.notch || '';
+  if (currentKey === "AE") notchText = `${keyNotches.A.label} + ${keyNotches.E.label}`;
+  else if (currentKey === "BM") notchText = `${keyNotches.M.label} + ${keyNotches.B.label}`;
+
+  info.innerHTML = `
+    <h4>${desc.title}</h4>
+    ${notchText ? `<p>Notch: ${notchText}</p>` : ''}
+    <ul>${desc.uses.map(u => `<li>${u}</li>`).join('')}</ul>
+  `;
+}
+
+function renderModuleGrid() {
+  const grid = document.getElementById('moduleGrid');
+  grid.innerHTML = '';
+
+  modules.forEach(mod => {
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.dataset.key = mod.key;
+    card.innerHTML = `
+      <div class="module-icon">${mod.icon}</div>
+      <div>
+        <div class="module-name">${mod.name} <span class="module-key">Key ${mod.key}</span></div>
+      </div>
+    `;
+    card.addEventListener('click', () => selectModule(mod));
+    grid.appendChild(card);
+  });
+}
+
+const typeLabels = {
+  gnd: "GND", "3v3": "3.3V", usb: "USB", pcie: "PCIe",
+  sata: "SATA", uart: "UART", gpio: "GPIO", nc: "N/C",
+  dp: "DP", sdio: "SDIO", refclk: "REFCLK", smbus: "SMBus",
+  i2c: "I2C", hsic: "HSIC", uim: "UIM", antctl: "ANTCTL",
+  coex: "COEX", rffe: "RFFE", ssic: "SSIC"
+};
+
+function renderSignalTable() {
+  const tbody = document.getElementById('signalTableBody');
+  tbody.innerHTML = '';
+
+  for (let i = 1; i <= 75; i++) {
+    const def = pinDefinitions[i];
+    if (!def) continue;
+
+    const sockets = [];
+    const types = new Set();
+    if (def.A) { sockets.push(`A: ${def.A.signal}`); types.add(def.A.type); }
+    if (def.E) { sockets.push(`E: ${def.E.signal}`); types.add(def.E.type); }
+    if (def.B) { sockets.push(`B: ${def.B.signal}`); types.add(def.B.type); }
+    if (def.M) { sockets.push(`M: ${def.M.signal}`); types.add(def.M.type); }
+
+    const type = types.size === 1 ? (typeLabels[types.values().next().value] || types.values().next().value) : "Mixed";
+    const keysLabel = sockets.map(s => s.charAt(0)).join('/');
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${i}</strong></td>
+      <td>${sockets.join('<br>')}</td>
+      <td>${type}</td>
+      <td>${keysLabel}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function selectKey(key) {
+  currentKey = key;
+  const modeSel = document.getElementById('bModeSelector');
+  if (modeSel) {
+    modeSel.classList.toggle('hidden', key !== "B");
+  }
+  document.querySelectorAll('.key-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.key === key);
+  });
+  renderPinRows();
+  renderConnector();
+  renderKeyInfo();
+  document.querySelectorAll('.module-card').forEach(c => c.classList.remove('active'));
+}
+
+function selectModule(mod) {
+  const keyMap = { "A": "A", "B": "B", "E": "E", "M": "M", "A+E": "AE", "B+M": "BM" };
+  let keyBtn = keyMap[mod.key] || mod.key;
+  selectKey(keyBtn);
+  document.querySelectorAll('.module-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.key === mod.key);
+  });
+}
+
+function showTooltip(e) {
+  const tooltip = document.getElementById('tooltip');
+  const pinNum = parseInt(e.currentTarget.dataset.pin);
+  const def = getPinDefinition(pinNum, currentKey);
+  if (!def) return;
+
+  const keysList = [];
+  const raw = pinDefinitions[pinNum];
+  if (raw) {
+    if (raw.A) keysList.push('A');
+    if (raw.E) keysList.push('E');
+    if (raw.B) keysList.push('B');
+    if (raw.M) keysList.push('M');
+  }
+
+  tooltip.querySelector('.tt-title').textContent = `Pin ${pinNum}: ${def.signal}`;
+  tooltip.querySelector('.tt-detail').innerHTML = `Type: ${def.type.toUpperCase()}<br>Description: ${def.desc}<br>Keys: ${keysList.length > 0 ? keysList.join(', ') : 'N/A'}`;
+
+  const rect = e.currentTarget.getBoundingClientRect();
+  tooltip.style.left = `${rect.right + 10}px`;
+  tooltip.style.top = `${rect.top}px`;
+  tooltip.classList.add('visible');
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').classList.remove('visible');
+}
+
+document.querySelectorAll('.key-btn').forEach(btn => {
+  btn.addEventListener('click', () => selectKey(btn.dataset.key));
+});
+
+document.querySelectorAll('.b-mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    keyBMode = btn.dataset.bmode;
+    document.querySelectorAll('.b-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.bmode === keyBMode));
+    renderPinRows();
+    renderConnector();
+    renderKeyInfo();
+  });
+});
+
+renderPinRows();
+renderConnector();
+renderKeyInfo();
+renderModuleGrid();
+renderSignalTable();
+</script>
+</body>
+</html>
